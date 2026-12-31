@@ -206,7 +206,7 @@ const SERVICES=[
  {id:'permanente',n:'Permanente',p:55,m:150,s:0},
  {id:'mechas',n:'Mechas a gorro',p:35,m:120,s:0}];
 const dur=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;
-const HOURS={2:[600,1200],3:[600,1200],4:[600,1200],5:[600,1200],6:[600,870]};
+const HOURS={1:[[960,1200]],2:[[600,840],[960,1200]],3:[[600,840],[960,1200]],4:[[600,840],[960,1200]],5:[[600,840],[960,1215]],6:[[600,870]]};
 const HOLIDAYS=['01-01','01-06','12-25','12-26'];
 const GOAL=8, MONTHS=9, REF=3, FREE=15, KEY='look-proto-v2';
 
@@ -265,8 +265,8 @@ function visit(c,cut){
 }
 function slots(day,sid){
  if(!open(day))return[];
- const [o,z]=HOURS[date(day).getDay()], m=svc(sid).m, out=[];
- for(let t=o;t+m<=z;t+=15){
+ const m=svc(sid).m, out=[];
+ for(const [o,z] of HOURS[date(day).getDay()]) for(let t=o;t+m<=z;t+=15){
   if(day===today()&&t<=nowMin())continue;
   if(db.appts.some(a=>a.day===day&&a.status!=='cancelled'&&t<a.start+svc(a.sid).m&&t+m>a.start))continue;
   out.push(t);
@@ -323,7 +323,7 @@ stamps:()=>{const c=card(client(db.me));return `<div class="pad narrow"><h2>Tus 
  <h2 style="margin:12px 0">${c.code}</h2><button class="btn soft" data-a="copy" data-v="${c.code}">Copiar código</button>${c.credit?`<p style="margin-top:12px">Tienes <b>${c.credit} €</b> a tu favor.</p>`:''}</div></div>`},
 
 profile:()=>{const c=client(db.me);return `<div class="pad narrow"><h2>Perfil</h2><div class="card"><h3>${esc(c.name)}</h3><p class="mut">${esc(c.phone)}</p></div>
- <div class="card"><h3>Look Barber Shop</h3><p class="mut">Carrer dels Calders, 85, local 1, 08203 Sabadell<br>Martes a viernes 10:00–20:00 · sábado 10:00–14:30 (por confirmar)</p></div>
+ <div class="card"><h3>Look Barber Shop</h3><p class="mut">Carrer dels Calders, 85, local 1, 08203 Sabadell<br>Lunes 16:00–20:00<br>Martes a jueves 10:00–14:00 y 16:00–20:00<br>Viernes 10:00–14:00 y 16:00–20:15<br>Sábado 10:00–14:30 · domingo cerrado</p></div>
  ${themePicker()}<button class="btn soft" data-a="logout">Cerrar sesión</button></div>`},
 
 shop:()=>`<div class="pad narrow center"><h2>Tus sellos, en tu móvil</h2><p class="mut" style="margin-bottom:12px">Escanea el QR con la cámara</p><div class="card">${qrSvg(link('qr'))}<p class="mut">QR de muestra: funcionará cuando la web esté publicada.</p></div></div>`,
