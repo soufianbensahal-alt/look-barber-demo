@@ -142,7 +142,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Urbanist,Robo
 [data-theme=light] body:has(.splash):before{display:none}
 .pad{padding-top:calc(18px + var(--sat));padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}
 .hero+.pad{padding-top:18px}
-.top{padding-top:calc(14px + var(--sat));padding-left:max(16px,var(--sal))}
+.top{padding-top:calc(34px + var(--sat));padding-left:max(16px,var(--sal))}
 .hero{height:calc(330px + var(--sat))}
 .splash{padding-top:calc(30px + var(--sat));padding-bottom:calc(34px + var(--sab));min-height:100vh;min-height:100dvh}
 .toast{top:calc(14px + var(--sat))}
@@ -203,7 +203,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Urbanist,Robo
 @keyframes tip{0%{opacity:0;transform:translateY(-6px) scale(.85)}10%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.tip{animation:none}}
 /* el logo, centrado y por debajo de los avisos */
-.splash .socials{margin-bottom:56px}
+.splash .socials{margin-bottom:56px;margin-top:8px}
+.pad>.btn+.btn{margin-top:10px}
 .splash .socials+.logo{margin-top:auto;margin-bottom:auto;position:relative;top:-7vh}
 .tip{position:absolute}
 </style>
@@ -331,7 +332,7 @@ seal:()=>`<div class="pad"><div class="row" style="margin-bottom:14px"><div><h2 
 function stampCard(c){
  const ready=c.stamps>=GOAL;
  return `<div class="card"><div class="row"><h3>Tarjeta de sellos</h3><b>${Math.min(c.stamps,GOAL)} / ${GOAL}</b></div>
- <div class="stamps">${Array.from({length:GOAL},(_,i)=>`<span class="st ${i<c.stamps?'on':''}">${i<c.stamps?'✂':i+1}</span>`).join('')}<span class="st gift ${ready?'on':''}">★</span></div>
+ <div class="stamps">${Array.from({length:GOAL},(_,i)=>`<span class="st ${i<c.stamps?'on':''}">${i<c.stamps?'✂\uFE0E':i+1}</span>`).join('')}<span class="st gift ${ready?'on':''}">★</span></div>
  <p class="mut">${ready?'Tu próximo corte es gratis.':`El ${GOAL+1}º corte es gratis. `+(c.first?`Completa la tarjeta antes del ${fmt(addMonths(c.first,MONTHS),{day:'numeric',month:'long',year:'numeric'})}.`:`Tienes ${MONTHS} meses desde el primer sello.`)}</p></div>`;
 }
 const loading=()=>'<div class="pad narrow center"><p class="mut" style="margin-top:40vh">Cargando…</p></div>';
