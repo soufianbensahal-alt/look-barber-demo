@@ -260,8 +260,8 @@ function syncKey(){
  const want=!APP&&IOS&&ui.view==='icon'&&token?'#t='+token:'';
  if(!APP&&(want||location.hash.startsWith('#t=')))history.replaceState(null,'',location.pathname+location.search+want);
 }
-/* sin lector propio del navegador (iPhone) el botón no se muestra; falta añadir una librería */
-const CAN_SCAN='BarcodeDetector' in window;
+/* donde el navegador no lee QR (iPhone) se usa jsQR.js */
+const CAN_SCAN=!!navigator.mediaDevices?.getUserMedia;
 const views={
 scan:()=>`<div class="pad narrow center"><h2>Escanear QR</h2><p class="mut" style="margin-bottom:12px">Apunta al QR que te enseña el barbero.</p>
  <video id="cam" playsinline muted autoplay style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#000"></video>
