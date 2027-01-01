@@ -263,9 +263,9 @@ function syncKey(){
 /* donde el navegador no lee QR (iPhone) se usa jsQR.js */
 const CAN_SCAN=!!navigator.mediaDevices?.getUserMedia;
 const views={
-scan:()=>`<div class="pad narrow center"><h2>Escanear QR</h2><p class="mut" style="margin-bottom:12px">Apunta al QR que te enseña el barbero.</p>
+scan:()=>`<div class="pad narrow center"><h2>Escanear QR</h2><p class="mut" style="margin-bottom:12px">${ui.role==='barber'?'Apunta al QR de premio del cliente.':'Apunta al QR que te enseña el barbero.'}</p>
  <video id="cam" playsinline muted autoplay style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#000"></video>
- <button class="btn soft" data-a="nav" data-v="${token?'home':'login'}">Cancelar</button></div>`,
+ <button class="btn soft" data-a="nav" data-v="${ui.role==='barber'?'seal':token?'home':'login'}">Cancelar</button></div>`,
 icon:()=>`<div class="pad narrow"><h2>Guarda tu tarjeta</h2><p class="mut" style="margin-bottom:12px">Tendrás un icono de Look Barber en tu móvil, como una aplicación.</p>
  <div class="card">${IOS?'<p>1. Pulsa el botón <b>Compartir</b> de Safari.</p><p>2. Elige <b>Añadir a pantalla de inicio</b>.</p><p>3. Pulsa <b>Añadir</b>.</p>':'<p>1. Abre el menú <b>⋮</b> del navegador.</p><p>2. Elige <b>Añadir a pantalla de inicio</b>.</p>'}</div>
  ${IOS?'<p class="mut">Hazlo desde esta pantalla. No envíes su enlace a nadie: da acceso a tu tarjeta.</p>':''}
@@ -317,6 +317,7 @@ staff:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${l
  <button class="btn">Entrar</button></form><button class="link" data-a="exit">Volver</button></div>`,
 
 seal:()=>`<div class="pad"><div class="row" style="margin-bottom:14px"><div><h2 style="margin:0">Clientes</h2><p class="mut">Premios y tarjetas</p></div>${logo}</div>
+ ${CAN_SCAN?'<div class="narrow" style="margin-bottom:10px"><button class="btn" data-a="scan">Escanear premio</button></div>':''}
  <form id="redeem" class="card narrow"><h3 style="margin-bottom:8px">Canjear premio</h3><div class="row"><input class="field" style="margin:0" name="code" inputmode="numeric" autocomplete="off" placeholder="Código de 6 cifras" required maxlength="7"><button class="btn" style="width:auto;padding:15px 22px">Canjear</button></div><p class="mut" style="margin-top:8px">O apunta la cámara de la tablet al QR del cliente.</p></form>
  <input class="field" id="find" type="search" placeholder="Busca por nombre, teléfono o código">
  ${clients?(clients.length?'':'<p class="mut center">Todavía no hay clientes.</p>'):'<p class="mut center">Cargando…</p>'}<div class="grid cards">${(clients||[]).map(c=>`<div class="card" data-find="${esc((c.name+' '+c.phone+' '+c.phone.replace(/\s/g,'')+' '+c.code).toLowerCase())}"><div class="row"><div><h3>${esc(c.name)}</h3><p class="mut">${esc(c.phone)} · ${c.code}</p></div><b>${c.stamps>=GOAL?'Premio listo':c.stamps+' / '+GOAL}</b></div>
@@ -536,7 +537,7 @@ async function reader(){
  return async c=>jsQR(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data;
 }
 async function startScan(){
- const back=token?'home':'login';
+ const back=ui.role==='barber'?'seal':token?'home':'login';
  go('scan');const run=++scanRun;
  try{
   const read=await reader(),stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
@@ -554,7 +555,8 @@ async function startScan(){
 /* solo se leen los códigos de la barbería; nunca se abre la dirección leída */
 async function scanned(text){
  const id=/^[0-9a-f-]{36}$/i;let q;try{q=new URL(text).searchParams}catch(e){return false}
- const s=q.get('s'),t=q.get('t');
+ const s=q.get('s'),t=q.get('t'),prize=q.get('canje');
+ if(ui.role==='barber'){if(!/^\d{6}$/.test(prize||''))return false;stopScan();go('seal');await refreshClients();redeem(prize);return true}
  if(t&&id.test(t)){stopScan();setMe(null,t);go('home');await refreshMe();return true}
  if(s&&id.test(s)){stopScan();store.set('look-qr',s);if(token){go('stamps');await claim()}else{ui.next='stamps';go('login');toast('Regístrate y tu sello se añade',5000)}return true}
  return false;
