@@ -301,18 +301,18 @@ verify:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${
 home:()=>{const c=me;if(!c)return loading();
  return `<div class="hero">${backdrop()}<div class="top">${logo}${socials()}</div>
  <div class="hello"><p>Hola, ${esc(c.name)}</p><h1>Tus sellos, siempre contigo.</h1></div></div>
- <div class="pad narrow">${stampCard(c)}${c.stamps>=GOAL?'<button class="btn" data-a="nav" data-v="stamps">Ver mi QR de premio</button>':''}${CAN_SCAN?'<button class="btn" data-a="scan">Escanear sello</button>':''}${APP?'':'<button class="btn soft" data-a="nav" data-v="icon">Guardar como icono en mi móvil</button>'}</div>`},
+ <div class="pad narrow"><div style="margin:-16px 0 10px"><button type="button" class="back" data-a="exit">‹ Pantalla principal</button></div>${stampCard(c)}${c.stamps>=GOAL?'<button class="btn" data-a="nav" data-v="stamps">Ver mi QR de premio</button>':''}${CAN_SCAN?'<button class="btn" data-a="scan">Escanear sello</button>':''}${APP?'':'<button class="btn soft" data-a="nav" data-v="icon">Guardar como icono en mi móvil</button>'}</div>`},
 
 stamps:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><h2>Tus sellos</h2>${stampCard(c)}
  ${c.stamps>=GOAL?`<div class="card center"><h3>Tu corte gratis</h3><p class="mut">Enseña este QR o el número al barbero.</p>${qrSvg(link('canje='+c.reward))}<p class="digits">${c.reward.slice(0,3)} ${c.reward.slice(3)}</p></div>`:`<div class="card center"><p class="mut">Después del corte, escanea con tu cámara el QR que te enseña el barbero. El sello se añade solo.</p></div>`}
  <div class="card"><h3>Trae a un amigo</h3><p class="mut">Si es nuevo y usa tu código, los dos tenéis ${REF} € de descuento cuando se haya cortado el pelo.</p>
  <h2 style="margin:12px 0">${c.code}</h2><button class="btn soft" data-a="copy" data-v="${c.code}">Copiar código</button>${c.credit?`<p style="margin-top:12px">Tienes <b>${c.credit} €</b> a tu favor.</p>`:''}</div></div>`},
 
-profile:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><h2>Perfil</h2><div class="card"><h3>${esc(c.name)}</h3><p class="mut">${esc(c.phone)}</p></div>
+profile:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><button type="button" class="back" data-a="exit">‹ Pantalla principal</button><h2>Perfil</h2><div class="card"><h3>${esc(c.name)}</h3><p class="mut">${esc(c.phone)}</p></div>
  <div class="card"><h3>Look Barber Shop</h3><p class="mut">Carrer dels Calders, 85, local 1, 08203 Sabadell<br>Lunes 16:00–20:00<br>Martes a jueves 10:00–14:00 y 16:00–20:00<br>Viernes 10:00–14:00 y 16:00–20:15<br>Sábado 10:00–14:30 · domingo cerrado</p></div>
  ${themePicker()}</div>`},
 
-shop:()=>`<div class="pad narrow center"><h2>Sello nuevo</h2><p class="mut" style="margin-bottom:12px">El cliente escanea este QR y su sello se añade solo. Sirve una sola vez.</p>
+shop:()=>`<div class="pad narrow center"><div style="text-align:left"><button type="button" class="back" data-a="exit">‹ Pantalla principal</button></div><h2>Sello nuevo</h2><p class="mut" style="margin-bottom:12px">El cliente escanea este QR y su sello se añade solo. Sirve una sola vez.</p>
  <div class="card">${ui.qr?qrSvg(link('s='+ui.qr)):'<p class="mut">Preparando QR…</p>'}</div>
  ${ui.last?`<div class="card" role="status"><h3>✓ Sello para ${esc(ui.last.name)}</h3><p class="mut">Lleva ${ui.last.stamps} de ${GOAL}${ui.last.discount?` · aplícale ${ui.last.discount} € de descuento`:''}</p></div>`:''}</div>`,
 
@@ -321,7 +321,7 @@ staff:()=>`<div class="pad narrow"><button type="button" class="back" data-a="ex
  <input class="field" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
  <button class="btn">Entrar</button></form></div>`,
 
-seal:()=>`<div class="pad"><div class="row" style="margin-bottom:14px"><div><h2 style="margin:0">Clientes</h2><p class="mut">Premios y tarjetas</p></div>${logo}</div>
+seal:()=>`<div class="pad"><button type="button" class="back" data-a="exit">‹ Pantalla principal</button><div class="row" style="margin:12px 0 14px"><div><h2 style="margin:0">Clientes</h2><p class="mut">Premios y tarjetas</p></div>${logo}</div>
  ${CAN_SCAN?'<div class="narrow" style="margin-bottom:10px"><button class="btn" data-a="scan">Escanear premio</button></div>':''}
  <form id="redeem" class="card narrow"><h3 style="margin-bottom:8px">Canjear premio</h3><div class="row"><input class="field" style="margin:0" name="code" inputmode="numeric" autocomplete="off" placeholder="Código de 6 cifras" required maxlength="7"><button class="btn" style="width:auto;padding:15px 22px">Canjear</button></div><p class="mut" style="margin-top:8px">O apunta la cámara de la tablet al QR del cliente.</p></form>
  <input class="field" id="find" type="search" placeholder="Busca por nombre, teléfono o código">
