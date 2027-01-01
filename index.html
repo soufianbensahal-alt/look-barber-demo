@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="logo.png">
+<meta name="apple-mobile-web-app-title" content="Look Barber">
 <link rel="icon" href="logo.png">
 <title>Look Barber Shop · prototipo</title>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -251,7 +252,20 @@ const SOCIAL=[
 const socials=()=>`<nav class="socials" aria-label="Síguenos">${SOCIAL.map(([n,u,g])=>`<a href="${u}" target="_blank" rel="noopener noreferrer" aria-label="${n}" title="${n}"><svg viewBox="0 0 48 48" aria-hidden="true">${g}</svg></a>`).join('')}</nav>`;
 /* solo informativo: las citas se gestionan en Booksy. [nombre, duración, precio, suma sello] */
 const SERVICES=[['Corte + barba','45 min',20,1],['Corte + cejas','45 min',16,1],['Corte caballero','30 min',15,1],['Rapado a navaja','30 min',16,1],['Rapado a máquina o a un número','30 min',10,1],['Arreglo de barba','15 min',9],['Cejas (navaja)','15 min',3],['Niño hasta 10 años','30 min',10],['Jubilado','30 min',8],['Permanente','2 h 30 min',55],['Mechas a gorro','2 h',35]];
+/* icono en la pantalla de inicio. En iPhone el icono tiene sus propios datos, así que mientras
+   se guarda, la dirección lleva la llave de la tarjeta (tras #, no se envía al servidor) */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function syncKey(){
+ const want=!APP&&IOS&&ui.view==='icon'&&token?'#t='+token:'';
+ if(!APP&&(want||location.hash.startsWith('#t=')))history.replaceState(null,'',location.pathname+location.search+want);
+}
 const views={
+icon:()=>`<div class="pad narrow"><h2>Guarda tu tarjeta</h2><p class="mut" style="margin-bottom:12px">Tendrás un icono de Look Barber en tu móvil, como una aplicación.</p>
+ <div class="card">${IOS?'<p>1. Pulsa el botón <b>Compartir</b> de Safari.</p><p>2. Elige <b>Añadir a pantalla de inicio</b>.</p><p>3. Pulsa <b>Añadir</b>.</p>':'<p>1. Abre el menú <b>⋮</b> del navegador.</p><p>2. Elige <b>Añadir a pantalla de inicio</b>.</p>'}</div>
+ ${IOS?'<p class="mut">Hazlo desde esta pantalla. No envíes su enlace a nadie: da acceso a tu tarjeta.</p>':''}
+ <button class="btn soft" data-a="nav" data-v="home">Volver</button></div>`,
+
 services:()=>`<div class="pad narrow"><h2>Servicios</h2>${SERVICES.map(([n,d,p,st])=>`<div class="card row" style="margin-bottom:10px"><span><b>${n}</b><br><span class="mut">${d}${st?' · suma sello':''}</span></span><b>${p} €</b></div>`).join('')}${token?'':'<button class="btn soft" data-a="exit">Volver</button>'}</div>`,
 
 splash:()=>`<div class="splash">${backdrop()}${socials()}${logo}
@@ -276,7 +290,7 @@ verify:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${
 home:()=>{const c=me;if(!c)return loading();
  return `<div class="hero">${backdrop()}<div class="top">${logo}${socials()}</div>
  <div class="hello"><p>Hola, ${esc(c.name)}</p><h1>Tus sellos, siempre contigo.</h1></div></div>
- <div class="pad narrow">${stampCard(c)}${c.stamps>=GOAL?'<button class="btn" data-a="nav" data-v="stamps">Ver mi QR de premio</button>':''}</div>`},
+ <div class="pad narrow">${stampCard(c)}${c.stamps>=GOAL?'<button class="btn" data-a="nav" data-v="stamps">Ver mi QR de premio</button>':''}${APP?'':'<button class="btn soft" data-a="nav" data-v="icon">Guardar como icono en mi móvil</button>'}</div>`},
 
 stamps:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><h2>Tus sellos</h2>${stampCard(c)}
  ${c.stamps>=GOAL?`<div class="card center"><h3>Tu corte gratis</h3><p class="mut">Enseña este QR o el número al barbero.</p>${qrSvg(link('canje='+c.reward))}<p class="digits">${c.reward.slice(0,3)} ${c.reward.slice(3)}</p></div>`:`<div class="card center"><p class="mut">Después del corte, escanea con tu cámara el QR que te enseña el barbero. El sello se añade solo.</p></div>`}
@@ -435,7 +449,7 @@ function tips(wait){
  };
  tipTimers=[setTimeout(()=>show(0),wait)];
 }
-const go=v=>{const change=v!==ui.view;ui.view=v;const app=$('#app');app.classList.toggle('in',change);render();scrollTo(0,0);if(change){planet(1200);tips(1300)}};
+const go=v=>{const change=v!==ui.view;ui.view=v;const app=$('#app');app.classList.toggle('in',change);syncKey();render();scrollTo(0,0);if(change){planet(1200);tips(1300)}};
 
 const actions={
  theme:v=>{theme=v;try{localStorage.setItem('look-theme',v)}catch(e){}applyTheme()},
@@ -524,6 +538,8 @@ document.addEventListener('submit',async e=>{
  }catch(err){say(err)}finally{button.disabled=false}
 });
 const params=new URLSearchParams(location.search);
+const key=location.hash.match(/^#t=([0-9a-f-]{36})$/i);
+if(key){if(!token){setMe(null,key[1]);ui.view='home'}else if(ui.view==='splash')ui.view='home';syncKey()}
 if(params.get('t')){setMe(null,params.get('t'));ui.view='stamps';history.replaceState(null,'',location.pathname)}
 if(params.has('qr')){ui.next='stamps';ui.view=token?'stamps':'login'}
 if(params.get('s')){store.set('look-qr',params.get('s'));ui.next='stamps';ui.view=token?'stamps':'login';history.replaceState(null,'',location.pathname)}
