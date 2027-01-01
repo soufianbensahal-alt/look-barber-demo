@@ -260,7 +260,12 @@ function syncKey(){
  const want=!APP&&IOS&&ui.view==='icon'&&token?'#t='+token:'';
  if(!APP&&(want||location.hash.startsWith('#t=')))history.replaceState(null,'',location.pathname+location.search+want);
 }
+/* sin lector propio del navegador (iPhone) el botón no se muestra; falta añadir una librería */
+const CAN_SCAN='BarcodeDetector' in window;
 const views={
+scan:()=>`<div class="pad narrow center"><h2>Escanear QR</h2><p class="mut" style="margin-bottom:12px">Apunta al QR que te enseña el barbero.</p>
+ <video id="cam" playsinline muted autoplay style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#000"></video>
+ <button class="btn soft" data-a="nav" data-v="${token?'home':'login'}">Cancelar</button></div>`,
 icon:()=>`<div class="pad narrow"><h2>Guarda tu tarjeta</h2><p class="mut" style="margin-bottom:12px">Tendrás un icono de Look Barber en tu móvil, como una aplicación.</p>
  <div class="card">${IOS?'<p>1. Pulsa el botón <b>Compartir</b> de Safari.</p><p>2. Elige <b>Añadir a pantalla de inicio</b>.</p><p>3. Pulsa <b>Añadir</b>.</p>':'<p>1. Abre el menú <b>⋮</b> del navegador.</p><p>2. Elige <b>Añadir a pantalla de inicio</b>.</p>'}</div>
  ${IOS?'<p class="mut">Hazlo desde esta pantalla. No envíes su enlace a nadie: da acceso a tu tarjeta.</p>':''}
@@ -280,7 +285,7 @@ login:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${l
  ${API.emailCode?'<input class="field" name="email" type="email" placeholder="Correo electrónico" autocomplete="email" required>':''}
  <input class="field" name="code" placeholder="¿Te invita alguien? Código (opcional)" maxlength="20">
  <label class="mut" style="display:flex;gap:10px;margin:8px 4px 16px"><input type="checkbox" required> Acepto el aviso de privacidad (texto pendiente) y tengo 14 años o más, o permiso de mis padres.</label>
- <button class="btn">Continuar</button></form><p class="mut center" style="margin-top:14px">Regístrate para guardar tus sellos.</p>${themePicker()}</div>`,
+ <button class="btn">Continuar</button></form>${CAN_SCAN?'<button class="link" data-a="scan">Ya tengo tarjeta: escanear el QR del barbero</button>':''}<p class="mut center" style="margin-top:14px">Regístrate para guardar tus sellos.</p>${themePicker()}</div>`,
 
 verify:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${logo}</div><h2>Revisa tu correo</h2>
  <p class="mut" style="margin-bottom:12px">Escribe el código que hemos enviado a ${esc(ui.pending.email)}.</p>
@@ -290,7 +295,7 @@ verify:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${
 home:()=>{const c=me;if(!c)return loading();
  return `<div class="hero">${backdrop()}<div class="top">${logo}${socials()}</div>
  <div class="hello"><p>Hola, ${esc(c.name)}</p><h1>Tus sellos, siempre contigo.</h1></div></div>
- <div class="pad narrow">${stampCard(c)}${c.stamps>=GOAL?'<button class="btn" data-a="nav" data-v="stamps">Ver mi QR de premio</button>':''}${APP?'':'<button class="btn soft" data-a="nav" data-v="icon">Guardar como icono en mi móvil</button>'}</div>`},
+ <div class="pad narrow">${stampCard(c)}${c.stamps>=GOAL?'<button class="btn" data-a="nav" data-v="stamps">Ver mi QR de premio</button>':''}${CAN_SCAN?'<button class="btn" data-a="scan">Escanear sello</button>':''}${APP?'':'<button class="btn soft" data-a="nav" data-v="icon">Guardar como icono en mi móvil</button>'}</div>`},
 
 stamps:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><h2>Tus sellos</h2>${stampCard(c)}
  ${c.stamps>=GOAL?`<div class="card center"><h3>Tu corte gratis</h3><p class="mut">Enseña este QR o el número al barbero.</p>${qrSvg(link('canje='+c.reward))}<p class="digits">${c.reward.slice(0,3)} ${c.reward.slice(3)}</p></div>`:`<div class="card center"><p class="mut">Después del corte, escanea con tu cámara el QR que te enseña el barbero. El sello se añade solo.</p></div>`}
@@ -449,13 +454,14 @@ function tips(wait){
  };
  tipTimers=[setTimeout(()=>show(0),wait)];
 }
-const go=v=>{const change=v!==ui.view;ui.view=v;const app=$('#app');app.classList.toggle('in',change);syncKey();render();scrollTo(0,0);if(change){planet(1200);tips(1300)}};
+const go=v=>{const change=v!==ui.view;ui.view=v;const app=$('#app');app.classList.toggle('in',change);if(v!=='scan')stopScan();syncKey();render();scrollTo(0,0);if(change){planet(1200);tips(1300)}};
 
 const actions={
  theme:v=>{theme=v;try{localStorage.setItem('look-theme',v)}catch(e){}applyTheme()},
  start:v=>{ui.next=v;go(token?v:'login');if(token)refreshMe()},
  barber:()=>{ui.role='barber';go(staff?'shop':'staff');if(staff){newQr();refreshClients()}},
  exit:()=>{ui.role='client';go('splash')},
+ scan:()=>startScan(),
  nav:v=>{go(v);if(v==='shop')newQr();if(v==='seal')refreshClients()},
  signout:()=>{setStaff(null);clients=null;ui.role='client';go('splash')},
  copy:v=>{navigator.clipboard?.writeText(v).then(()=>toast('Código copiado'),()=>toast('Tu código: '+v))},
@@ -519,6 +525,38 @@ async function claim(){
  store.set('look-qr',null);
  try{const c=await rpc('claim_stamp',{p_token:token,p_code:code});setMe(c,token);go('stamps');$('#app').classList.remove('in');render();toast('¡Sello nuevo! Llevas '+c.stamps+' de '+GOAL,6000)}
  catch(e){if(e.message==='OFFLINE')store.set('look-qr',code);say(e,6000)}
+}
+/* lector de QR dentro de la web: la cámara del móvil abre Safari, no el icono guardado */
+let cam=null,scanRun=0;
+function stopScan(){scanRun++;cam?.getTracks().forEach(t=>t.stop());cam=null}
+async function reader(){
+ if('BarcodeDetector' in window){const d=new BarcodeDetector({formats:['qr_code']});return async c=>(await d.detect(c))[0]?.rawValue}
+ if(!window.jsQR)await new Promise((ok,ko)=>{const e=document.createElement('script');e.src='jsQR.js';e.onload=ok;e.onerror=ko;document.head.append(e)});
+ return async c=>jsQR(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data;
+}
+async function startScan(){
+ const back=token?'home':'login';
+ go('scan');const run=++scanRun;
+ try{
+  const read=await reader(),stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  if(run!==scanRun)return stream.getTracks().forEach(t=>t.stop());
+  cam=stream;const v=$('#cam'),c=document.createElement('canvas');v.srcObject=stream;await v.play();
+  while(run===scanRun){
+   await new Promise(r=>setTimeout(r,200));
+   const n=Math.min(v.videoWidth,v.videoHeight);if(!n)continue;
+   c.width=c.height=Math.min(n,720);c.getContext('2d',{willReadFrequently:true}).drawImage(v,(v.videoWidth-n)/2,(v.videoHeight-n)/2,n,n,0,0,c.width,c.height);
+   const text=await read(c);
+   if(text&&run===scanRun&&await scanned(text))return;
+  }
+ }catch(e){if(run===scanRun){go(back);toast('No se ha podido abrir la cámara. Revisa el permiso.',5000)}}
+}
+/* solo se leen los códigos de la barbería; nunca se abre la dirección leída */
+async function scanned(text){
+ const id=/^[0-9a-f-]{36}$/i;let q;try{q=new URL(text).searchParams}catch(e){return false}
+ const s=q.get('s'),t=q.get('t');
+ if(t&&id.test(t)){stopScan();setMe(null,t);go('home');await refreshMe();return true}
+ if(s&&id.test(s)){stopScan();store.set('look-qr',s);if(token){go('stamps');await claim()}else{ui.next='stamps';go('login');toast('Regístrate y tu sello se añade',5000)}return true}
+ return false;
 }
 setInterval(()=>{if(!document.hidden&&ui.role==='barber'&&ui.view==='shop'&&staff)watchQr()},2500);
 setInterval(()=>{
