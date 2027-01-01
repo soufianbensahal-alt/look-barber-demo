@@ -208,6 +208,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Urbanist,Robo
 .back{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 18px;border:1px solid rgba(128,128,128,.35);border-radius:22px;background:rgba(128,128,128,.16);color:inherit;font:600 16px inherit;font-family:inherit;cursor:pointer}
 .splash .socials+.logo{margin-top:auto;margin-bottom:auto;position:relative;top:-7vh}
 .tip{position:absolute}
+#guide{z-index:60}
+#guide>div{color:var(--ink,inherit)}
+.gseg{margin-bottom:12px}
+.gstep{margin-bottom:14px}
+.gstep p{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.gn{flex:none;width:24px;height:24px;border-radius:50%;background:#0a7aff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.mock{border-radius:18px;padding:8px;background:rgba(128,128,128,.14);border:1px solid rgba(128,128,128,.3);font-size:14px}
+.mbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:0 8px}
+.murl{flex:1;text-align:center;padding:6px;border-radius:12px;background:rgba(128,128,128,.22)}
+.mrow{display:flex;justify-content:space-between;align-items:center;min-height:32px;padding:4px 12px;border-radius:10px;opacity:.55}
+.mrow.hit,.mbar .hit{opacity:1;font-weight:700;background:rgba(10,122,255,.18);box-shadow:0 0 0 2px #0a7aff;animation:hit 1.4s ease-in-out infinite}
+.mbar .hit{padding:6px 12px;border-radius:12px}
+.mbar .hit.round{width:38px;height:38px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mapp{display:flex;align-items:center;gap:10px;padding:6px 10px}
+.mapp img{width:38px;height:38px;border-radius:10px;background:#111}
+@keyframes hit{50%{box-shadow:0 0 0 5px rgba(10,122,255,.35)}}
+@media (prefers-reduced-motion:reduce){.mrow.hit,.mbar .hit{animation:none}}
 </style>
 </head>
 <body>
@@ -261,6 +278,35 @@ const SERVICES=[['Corte + barba','45 min',20,1],['Corte + cejas','45 min',16,1],
    se guarda, la dirección lleva la llave de la tarjeta (tras #, no se envía al servidor) */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let guideOS=IOS?'ios':'android', installer=null;
+const MOBILE=IOS||/Android/i.test(navigator.userAgent);
+const SHARE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500l4-4 4 4M7 10H5v11h14V10h-2"/></svg>';
+const PLUS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>';
+function guideSteps(){
+ const ios=guideOS==='ios', step=(n,t,art)=>`<div class="gstep"><p><b class="gn">${n}</b><span>${t}</span></p><div class="mock" aria-hidden="true">${art}</div></div>`;
+ const url='<span class="murl">Look Barber Shop</span>';
+ const row=(t,ic,hit)=>`<div class="mrow${hit?' hit':''}"><span>${t}</span>${ic||''}</div>`;
+ return `<div class="seg gseg">${[['ios','iPhone · Safari'],['android','Android · Chrome']].map(([k,n])=>`<button type="button" class="${guideOS===k?'on':''}" aria-pressed="${guideOS===k}" data-a="guideos" data-v="${k}">${n}</button>`).join('')}</div>`+(ios?
+  step(1,'En Safari, toca <b>Compartir</b>, abajo. Si no lo ves, toca antes <b>···</b>',`<div class="mbar"><span>‹</span>${url}<span class="hit round">${SHARE}</span><span>···</span></div>`)+
+  step(2,'Baja por la lista y elige <b>Añadir a pantalla de inicio</b>',row('Copiar')+row('Añadir a favoritos')+row('Añadir a pantalla de inicio',PLUS,1))+
+  step(3,'Arriba a la derecha, toca <b>Añadir</b>',`<div class="mbar"><span>Cancelar</span><span></span><span class="hit">Añadir</span></div><div class="mapp"><img src="logo.png" alt=""><span>Look Barber</span></div>`)
+ :
+  step(1,'En Chrome, toca los <b>tres puntos ⋮</b>, arriba a la derecha',`<div class="mbar">${url}<span class="hit round">⋮</span></div>`)+
+  step(2,'Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>',row('Nueva pestaña')+row('Historial')+row('Añadir a pantalla de inicio',PLUS,1))+
+  step(3,'Toca <b>Instalar</b> o <b>Añadir</b>',`<div class="mapp"><img src="logo.png" alt=""><span>Look Barber</span></div><div class="mbar"><span></span><span>Cancelar</span><span class="hit">Instalar</span></div>`)
+ )+(!ios&&installer?'<button type="button" class="btn" data-a="install">Instalar ahora</button>':'');
+}
+function guide(open){
+ $('#guide')?.remove();
+ if(!open){store.set('look-guide',1);return}
+ const d=document.createElement('div');d.id='guide';d.className='sheet';
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Añadir a la pantalla de inicio"><h2>Ponla en tu móvil</h2><p class="mut" style="margin-bottom:12px">Tendrás el icono de Look Barber como una aplicación.</p>${guideSteps()}<button type="button" class="btn soft" data-a="guideclose">Ahora no</button></div>`;
+ document.body.append(d);
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;if($('#guide'))guide(true);else if(ui.view==='icon')render()});
+addEventListener('appinstalled',()=>{installer=null;if($('#guide'))guide(false)});
+// En iPhone no se enlaza el manifiesto: su start_url borraría el #t= que traspasa la tarjeta al icono
+if(!IOS)document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');
 function syncKey(){
  const want=!APP&&IOS&&ui.view==='icon'&&token?'#t='+token:'';
  if(!APP&&(want||location.hash.startsWith('#t=')))history.replaceState(null,'',location.pathname+location.search+want);
@@ -272,7 +318,7 @@ scan:()=>`<div class="pad narrow center"><h2>Escanear QR</h2><p class="mut" styl
  <video id="cam" playsinline muted autoplay style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#000"></video>
  <button class="btn soft" data-a="nav" data-v="${ui.role==='barber'?'seal':token?'home':'login'}">Cancelar</button></div>`,
 icon:()=>`<div class="pad narrow"><h2>Guarda tu tarjeta</h2><p class="mut" style="margin-bottom:12px">Tendrás un icono de Look Barber en tu móvil, como una aplicación.</p>
- <div class="card">${IOS?'<p>1. Pulsa el botón <b>Compartir</b> de Safari.</p><p>2. Elige <b>Añadir a pantalla de inicio</b>.</p><p>3. Pulsa <b>Añadir</b>.</p>':'<p>1. Abre el menú <b>⋮</b> del navegador.</p><p>2. Elige <b>Añadir a pantalla de inicio</b>.</p>'}</div>
+ ${guideSteps()}
  ${IOS?'<p class="mut">Hazlo desde esta pantalla. No envíes su enlace a nadie: da acceso a tu tarjeta.</p>':''}
  <button class="btn soft" data-a="nav" data-v="home">Volver</button></div>`,
 
@@ -282,6 +328,7 @@ splash:()=>`<div class="splash">${backdrop()}${socials()}${logo}
  <h1>Tu próximo corte,<br>a un toque.</h1>
  <button class="btn light" data-a="start" data-v="stamps">Ver mis sellos</button>
  <button class="btn" data-a="nav" data-v="services">Ver servicios</button>
+ ${MOBILE&&!APP?'<button class="link" style="color:#ddd" data-a="guide">Añadir a mi móvil</button>':''}
  <button class="link" style="color:#ddd" data-a="barber">Soy el barbero</button></div>`,
 
 login:()=>`<div class="pad narrow"><button type="button" class="back" data-a="exit">‹ Inicio</button><div class="center" style="margin:30px 0">${logo}</div><h2>Entra o regístrate</h2>
@@ -465,6 +512,10 @@ const go=v=>{const change=v!==ui.view;ui.view=v;const app=$('#app');app.classLis
 
 const actions={
  theme:v=>{theme=v;try{localStorage.setItem('look-theme',v)}catch(e){}applyTheme()},
+ guide:()=>guide(true),
+ guideclose:()=>guide(false),
+ guideos:v=>{guideOS=v;if($('#guide'))guide(true);else render()},
+ install:async()=>{const p=installer;if(!p)return;installer=null;await p.prompt();if($('#guide'))guide(false)},
  start:v=>{ui.next=v;go(token?v:'login');if(token)refreshMe()},
  barber:()=>{ui.role='barber';go(staff?'shop':'staff');if(staff){newQr();refreshClients()}},
  exit:()=>{ui.role='client';go('splash')},
@@ -595,6 +646,8 @@ applyTheme();
 render();
 planetImg.decode().then(()=>planet(2000),()=>{});
 tips(2100);
+// primera visita desde un móvil: guía para añadir el icono
+if(MOBILE&&!APP&&!token&&ui.view==='splash'&&!canje&&!store.get('look-guide'))setTimeout(()=>{if(ui.view==='splash')guide(true)},2300);
 refreshMe().then(claim);
 if(canje&&staff)refreshClients().then(()=>redeem(canje));
 </script>
