@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.95)}
 .week{display:grid;gap:10px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:#fff;width:100%;max-width:460px;border-radius:30px 30px 0 0;padding:22px 18px calc(24px + env(safe-area-inset-bottom))}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:30px;z-index:20;width:max-content;max-width:90%}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:30px;z-index:50;width:max-content;max-width:90%}
 .link{text-decoration:underline;color:var(--mut);font-size:14px;padding:8px}
 .center{text-align:center}
 @media(min-width:760px){
@@ -234,7 +234,7 @@ function perks(c,cut){
  if(!free&&c.credit)out.push(`Tiene ${Math.min(c.credit,FREE)} € a favor por invitar`);
  return {free,out};
 }
-function toast(msg){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=msg;document.body.append(e);setTimeout(()=>e.remove(),2800)}
+function toast(msg,ms=2800){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=msg;document.body.append(e);setTimeout(()=>e.remove(),ms)}
 
 // Las fotos reales van en fotos/corte.jpg y fotos/local.jpg
 const photo={local:null};
@@ -504,8 +504,8 @@ async function watchQr(){
 async function claim(){
  const code=store.get('look-qr');if(!code||!token)return;
  store.set('look-qr',null);
- try{const c=await rpc('claim_stamp',{p_token:token,p_code:code});setMe(c,token);go('stamps');$('#app').classList.remove('in');render();toast('¡Sello nuevo! Llevas '+c.stamps+' de '+GOAL)}
- catch(e){if(e.message==='OFFLINE')store.set('look-qr',code);say(e)}
+ try{const c=await rpc('claim_stamp',{p_token:token,p_code:code});setMe(c,token);go('stamps');$('#app').classList.remove('in');render();toast('¡Sello nuevo! Llevas '+c.stamps+' de '+GOAL,6000)}
+ catch(e){if(e.message==='OFFLINE')store.set('look-qr',code);say(e,6000)}
 }
 setInterval(()=>{if(!document.hidden&&ui.role==='barber'&&ui.view==='shop'&&staff)watchQr()},2500);
 setInterval(()=>{

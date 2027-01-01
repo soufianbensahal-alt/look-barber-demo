@@ -30,4 +30,4 @@ async function confirmCode(p,code){
 const rpc=(fn,args={})=>call('/rest/v1/rpc/'+fn,args);
 const staffRpc=async(fn,args={})=>call('/rest/v1/rpc/'+fn,args,await staffToken());
 const MESSAGES={OFFLINE:'Sin conexión. Inténtalo de nuevo.',PHONE_EXISTS:'Ese teléfono ya está registrado. Pide al barbero tu acceso.',BAD_CODE:'Ese código no existe',BAD_DATA:'Revisa el nombre y el teléfono',TOO_MANY:'Demasiados registros ahora mismo. Prueba más tarde.',NOT_STAFF:'Entra como barbero',QR_USED:'Ese QR ya se ha usado o ha caducado. Escanea el que hay ahora.',ALREADY_TODAY:'Hoy ya tienes tu sello',CARD_FULL:'Tu tarjeta está completa: canjea tu corte gratis','Token has expired or is invalid':'El código no es correcto o ha caducado','Email address not authorized':'No se ha podido enviar el correo a esa dirección','email rate limit exceeded':'Se han enviado demasiados correos. Prueba más tarde.','Invalid login credentials':'Correo o contraseña incorrectos'};
-const say=e=>toast(MESSAGES[e.message]||'No se ha podido completar. Inténtalo de nuevo.');
+const say=(e,ms)=>toast(MESSAGES[e.message]||'No se ha podido completar. Inténtalo de nuevo.',ms);
