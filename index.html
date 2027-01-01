@@ -279,7 +279,7 @@ home:()=>{const c=me;if(!c)return loading();
  <div class="pad narrow">${stampCard(c)}${c.stamps>=GOAL?'<button class="btn" data-a="nav" data-v="stamps">Ver mi QR de premio</button>':''}</div>`},
 
 stamps:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><h2>Tus sellos</h2>${stampCard(c)}
- ${c.stamps>=GOAL?`<div class="card center"><h3>Tu corte gratis</h3><p class="mut">Enseña este QR o el número al barbero.</p>${qrSvg(link('canje='+c.reward))}<p class="digits">${c.reward.slice(0,3)} ${c.reward.slice(3)}</p></div>`:`<div class="card center"><p class="mut">Después del corte, enseña este código al barbero para que te selle.</p><h2 style="margin:8px 0 0">${c.code}</h2></div>`}
+ ${c.stamps>=GOAL?`<div class="card center"><h3>Tu corte gratis</h3><p class="mut">Enseña este QR o el número al barbero.</p>${qrSvg(link('canje='+c.reward))}<p class="digits">${c.reward.slice(0,3)} ${c.reward.slice(3)}</p></div>`:`<div class="card center"><p class="mut">Después del corte, escanea con tu cámara el QR que te enseña el barbero. El sello se añade solo.</p></div>`}
  <div class="card"><h3>Trae a un amigo</h3><p class="mut">Si es nuevo y usa tu código, los dos tenéis ${REF} € de descuento cuando se haya cortado el pelo.</p>
  <h2 style="margin:12px 0">${c.code}</h2><button class="btn soft" data-a="copy" data-v="${c.code}">Copiar código</button>${c.credit?`<p style="margin-top:12px">Tienes <b>${c.credit} €</b> a tu favor.</p>`:''}</div></div>`},
 
@@ -287,18 +287,20 @@ profile:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><
  <div class="card"><h3>Look Barber Shop</h3><p class="mut">Carrer dels Calders, 85, local 1, 08203 Sabadell<br>Lunes 16:00–20:00<br>Martes a jueves 10:00–14:00 y 16:00–20:00<br>Viernes 10:00–14:00 y 16:00–20:15<br>Sábado 10:00–14:30 · domingo cerrado</p></div>
  ${themePicker()}<button class="btn soft" data-a="logout">Cerrar sesión</button></div>`},
 
-shop:()=>`<div class="pad narrow center"><h2>Tus sellos, en tu móvil</h2><p class="mut" style="margin-bottom:12px">Escanea el QR con la cámara</p><div class="card">${qrSvg(link('qr'))}</div></div>`,
+shop:()=>`<div class="pad narrow center"><h2>Sello nuevo</h2><p class="mut" style="margin-bottom:12px">El cliente escanea este QR y su sello se añade solo. Sirve una sola vez.</p>
+ <div class="card">${ui.qr?qrSvg(link('s='+ui.qr)):'<p class="mut">Preparando QR…</p>'}</div>
+ ${ui.last?`<div class="card" role="status"><h3>✓ Sello para ${esc(ui.last.name)}</h3><p class="mut">Lleva ${ui.last.stamps} de ${GOAL}${ui.last.discount?` · aplícale ${ui.last.discount} € de descuento`:''}</p></div>`:''}</div>`,
 
 staff:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${logo}</div><h2>Acceso del barbero</h2>
  <form id="staff"><input class="field" name="email" type="email" placeholder="Correo" autocomplete="username" required>
  <input class="field" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
  <button class="btn">Entrar</button></form><button class="link" data-a="exit">Volver</button></div>`,
 
-seal:()=>`<div class="pad"><div class="row" style="margin-bottom:14px"><div><h2 style="margin:0">Sellar</h2><p class="mut">Un toque por cada corte</p></div>${logo}</div>
+seal:()=>`<div class="pad"><div class="row" style="margin-bottom:14px"><div><h2 style="margin:0">Clientes</h2><p class="mut">Premios y tarjetas</p></div>${logo}</div>
  <form id="redeem" class="card narrow"><h3 style="margin-bottom:8px">Canjear premio</h3><div class="row"><input class="field" style="margin:0" name="code" inputmode="numeric" autocomplete="off" placeholder="Código de 6 cifras" required maxlength="7"><button class="btn" style="width:auto;padding:15px 22px">Canjear</button></div><p class="mut" style="margin-top:8px">O apunta la cámara de la tablet al QR del cliente.</p></form>
  <input class="field" id="find" type="search" placeholder="Busca por nombre, teléfono o código">
  ${clients?(clients.length?'':'<p class="mut center">Todavía no hay clientes.</p>'):'<p class="mut center">Cargando…</p>'}<div class="grid cards">${(clients||[]).map(c=>`<div class="card" data-find="${esc((c.name+' '+c.phone+' '+c.phone.replace(/\s/g,'')+' '+c.code).toLowerCase())}"><div class="row"><div><h3>${esc(c.name)}</h3><p class="mut">${esc(c.phone)} · ${c.code}</p></div><b>${c.stamps>=GOAL?'Premio listo':c.stamps+' / '+GOAL}</b></div>
- <div class="acts"><button class="btn" data-a="seal" data-v="${c.id}">${c.stamps>=GOAL?'Canjear corte gratis':'Sellar corte'}</button><button class="btn soft" data-a="access" data-v="${c.id}">Nuevo móvil</button></div></div>`).join('')}</div>
+ <div class="acts">${c.stamps>=GOAL?`<button class="btn" data-a="seal" data-v="${c.id}">Canjear corte gratis</button>`:''}<button class="btn soft" data-a="access" data-v="${c.id}">Ha cambiado de móvil</button></div></div>`).join('')}</div>
  ${themePicker()}<button class="link" data-a="signout">Cerrar sesión de barbero</button></div>`
 };
 
@@ -338,7 +340,7 @@ dark.addEventListener('change',applyTheme);
 function themePicker(){return `<div class="themes"><p class="mut">Apariencia</p><div class="seg">${Object.entries(THEMES).map(([k,n])=>`<button type="button" class="${theme===k?'on':''}" aria-pressed="${theme===k}" data-a="theme" data-v="${k}">${n}</button>`).join('')}</div></div>`}
 function render(){
  const barber=ui.role==='barber', v=ui.view;
- const tabs=barber?[['seal','Sellar'],['shop','QR'],['exit','Salir']]:[['home','Inicio'],['services','Servicios'],['stamps','Sellos'],['profile','Perfil']];
+ const tabs=barber?[['shop','QR de sello'],['seal','Clientes'],['exit','Salir']]:[['home','Inicio'],['services','Servicios'],['stamps','Sellos'],['profile','Perfil']];
  $('#app').innerHTML=views[v]()+(v==='splash'||v==='login'||v==='staff'||v==='verify'||(v==='services'&&!token)?'':`<nav class="nav">${tabs.map(([k,n])=>`<button class="${v===k?'on':''}" data-a="${k==='exit'?'exit':'nav'}" data-v="${k}" aria-label="${n}" title="${n}"${v===k?' aria-current="page"':''}>${icon(k)}</button>`).join('')}</nav>`)+(ui.sheet?sheet():'');
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -438,9 +440,9 @@ const go=v=>{const change=v!==ui.view;ui.view=v;const app=$('#app');app.classLis
 const actions={
  theme:v=>{theme=v;try{localStorage.setItem('look-theme',v)}catch(e){}applyTheme()},
  start:v=>{ui.next=v;go(token?v:'login');if(token)refreshMe()},
- barber:()=>{ui.role='barber';go(staff?'seal':'staff');if(staff)refreshClients()},
+ barber:()=>{ui.role='barber';go(staff?'shop':'staff');if(staff){newQr();refreshClients()}},
  exit:()=>{ui.role='client';go('splash')},
- nav:v=>go(v),
+ nav:v=>{go(v);if(v==='shop')newQr();if(v==='seal')refreshClients()},
  logout:()=>{if(!confirm('Para volver a ver tus sellos tendrás que pedir al barbero un nuevo acceso. ¿Cerrar sesión?'))return;setMe(null,null);go('splash')},
  signout:()=>{setStaff(null);clients=null;ui.role='client';go('splash')},
  copy:v=>{navigator.clipboard?.writeText(v).then(()=>toast('Código copiado'),()=>toast('Tu código: '+v))},
@@ -486,6 +488,26 @@ async function refreshClients(){
   if(ui.view==='seal'&&!ui.sheet){const q=$('#find')?.value||'';$('#app').classList.remove('in');render();if(q){$('#find').value=q;$('#find').dispatchEvent(new Event('input',{bubbles:true}))}}
  }catch(e){fail(e)}
 }
+/* QR de sello: uno nuevo cada vez que se usa o caduca */
+let qrBusy=false;
+async function newQr(){
+ if(qrBusy)return;qrBusy=true;ui.qr=null;
+ try{ui.qr=await staffRpc('staff_qr');ui.qrAt=Date.now();if(ui.view==='shop'){$('#app').classList.remove('in');render()}}catch(e){fail(e)}
+ qrBusy=false;
+}
+async function watchQr(){
+ if(qrBusy)return;
+ if(!ui.qr||Date.now()-ui.qrAt>9*60000)return newQr();
+ try{const used=await staffRpc('staff_qr_status',{p_code:ui.qr});if(used){ui.last=used;toast('Sello añadido a '+used.name);await newQr()}}catch(e){if(e.message!=='OFFLINE')fail(e)}
+}
+/* el cliente ha abierto la web escaneando un QR de sello */
+async function claim(){
+ const code=store.get('look-qr');if(!code||!token)return;
+ store.set('look-qr',null);
+ try{const c=await rpc('claim_stamp',{p_token:token,p_code:code});setMe(c,token);go('stamps');$('#app').classList.remove('in');render();toast('¡Sello nuevo! Llevas '+c.stamps+' de '+GOAL)}
+ catch(e){if(e.message==='OFFLINE')store.set('look-qr',code);say(e)}
+}
+setInterval(()=>{if(!document.hidden&&ui.role==='barber'&&ui.view==='shop'&&staff)watchQr()},2500);
 setInterval(()=>{
  if(document.hidden)return;
  if(ui.role==='client'&&['home','stamps'].includes(ui.view))refreshMe();
@@ -497,21 +519,22 @@ document.addEventListener('submit',async e=>{
  if(id==='redeem')return redeem(f.get('code'));
  const button=e.target.querySelector('button');button.disabled=true;
  try{
-  if(id==='staff'){await signIn(f.get('email').trim(),f.get('password'));ui.role='barber';clients=null;go('seal');await refreshClients()}
+  if(id==='staff'){await signIn(f.get('email').trim(),f.get('password'));ui.role='barber';clients=null;go('shop');await newQr();await refreshClients()}
   else if(id==='login'&&API.emailCode){ui.pending={name:f.get('name'),phone:f.get('phone'),ref:f.get('code'),email:f.get('email').trim()};await sendCode(ui.pending.email);go('verify')}
-  else{const {token:t,...c}=id==='verify'?await confirmCode(ui.pending,f.get('otp').trim()):await rpc('register',{p_name:f.get('name'),p_phone:f.get('phone'),p_ref:f.get('code')});setMe(c,t);go(ui.next||'home')}
+  else{const {token:t,...c}=id==='verify'?await confirmCode(ui.pending,f.get('otp').trim()):await rpc('register',{p_name:f.get('name'),p_phone:f.get('phone'),p_ref:f.get('code')});setMe(c,t);go(ui.next||'home');await claim()}
  }catch(err){say(err)}finally{button.disabled=false}
 });
 const params=new URLSearchParams(location.search);
 if(params.get('t')){setMe(null,params.get('t'));ui.view='stamps';history.replaceState(null,'',location.pathname)}
 if(params.has('qr')){ui.next='stamps';ui.view=token?'stamps':'login'}
+if(params.get('s')){store.set('look-qr',params.get('s'));ui.next='stamps';ui.view=token?'stamps':'login';history.replaceState(null,'',location.pathname)}
 const canje=params.get('canje');
 if(canje){ui.role='barber';ui.view=staff?'seal':'staff'}
 applyTheme();
 render();
 planetImg.decode().then(()=>planet(2000),()=>{});
 tips(2100);
-refreshMe();
+refreshMe().then(claim);
 if(canje&&staff)refreshClients().then(()=>redeem(canje));
 </script>
 <div style="position:fixed;z-index:99;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 4px);padding:3px 12px;border-radius:20px;background:rgba(255,196,60,.92);color:#201400;font:700 11px -apple-system,Roboto,sans-serif;pointer-events:none;white-space:nowrap">Demostración · no es la web oficial</div></body>

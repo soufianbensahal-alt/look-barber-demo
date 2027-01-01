@@ -1,7 +1,7 @@
-// Generador de QR (modo byte, corrección M, versiones 2 a 5), sin dependencias.
+// Generador de QR (modo byte, corrección M, versiones 2 a 6), sin dependencias.
 function qrMatrix(text){
  const bytes=[...new TextEncoder().encode(text)];
- const V=[[2,28,16,1],[3,44,26,1],[4,64,18,2],[5,86,24,2]].find(v=>bytes.length<=v[1]-2);
+ const V=[[2,28,16,1],[3,44,26,1],[4,64,18,2],[5,86,24,2],[6,108,16,4]].find(v=>bytes.length<=v[1]-2);
  if(!V)return null;
  const [ver,nd,ne,nb]=V, size=17+4*ver;
  const bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};
