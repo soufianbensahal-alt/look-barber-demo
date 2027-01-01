@@ -205,6 +205,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Urbanist,Robo
 /* el logo, centrado y por debajo de los avisos */
 .splash .socials{margin-bottom:56px;margin-top:8px}
 .pad>.btn+.btn{margin-top:10px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 18px;border:1px solid rgba(128,128,128,.35);border-radius:22px;background:rgba(128,128,128,.16);color:inherit;font:600 16px inherit;font-family:inherit;cursor:pointer}
 .splash .socials+.logo{margin-top:auto;margin-bottom:auto;position:relative;top:-7vh}
 .tip{position:absolute}
 </style>
@@ -275,7 +276,7 @@ icon:()=>`<div class="pad narrow"><h2>Guarda tu tarjeta</h2><p class="mut" style
  ${IOS?'<p class="mut">Hazlo desde esta pantalla. No envíes su enlace a nadie: da acceso a tu tarjeta.</p>':''}
  <button class="btn soft" data-a="nav" data-v="home">Volver</button></div>`,
 
-services:()=>`<div class="pad narrow"><h2>Servicios</h2>${SERVICES.map(([n,d,p,st])=>`<div class="card row" style="margin-bottom:10px"><span><b>${n}</b><br><span class="mut">${d}${st?' · suma sello':''}</span></span><b>${p} €</b></div>`).join('')}${token?'':'<button class="btn soft" data-a="exit">Volver</button>'}</div>`,
+services:()=>`<div class="pad narrow">${token?'':'<button type="button" class="back" data-a="exit">‹ Inicio</button>'}<h2>Servicios</h2>${SERVICES.map(([n,d,p,st])=>`<div class="card row" style="margin-bottom:10px"><span><b>${n}</b><br><span class="mut">${d}${st?' · suma sello':''}</span></span><b>${p} €</b></div>`).join('')}${token?'':'<button class="btn soft" data-a="exit">Volver</button>'}</div>`,
 
 splash:()=>`<div class="splash">${backdrop()}${socials()}${logo}
  <h1>Tu próximo corte,<br>a un toque.</h1>
@@ -283,7 +284,7 @@ splash:()=>`<div class="splash">${backdrop()}${socials()}${logo}
  <button class="btn" data-a="nav" data-v="services">Ver servicios</button>
  <button class="link" style="color:#ddd" data-a="barber">Soy el barbero</button></div>`,
 
-login:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${logo}</div><h2>Entra o regístrate</h2>
+login:()=>`<div class="pad narrow"><button type="button" class="back" data-a="exit">‹ Inicio</button><div class="center" style="margin:30px 0">${logo}</div><h2>Entra o regístrate</h2>
  ${CAN_SCAN?'<div class="card center" style="margin-bottom:16px"><p class="mut">¿Ya tienes tarjeta? Pide al barbero tu QR.</p><button class="btn" style="margin-top:10px" data-a="scan">Iniciar sesión escaneando</button></div><p class="mut center" style="margin-bottom:10px">¿Es tu primera vez? Regístrate:</p>':''}
  <form id="login"><input class="field" name="name" placeholder="Nombre" autocomplete="given-name" required maxlength="40">
  <input class="field" name="phone" type="tel" placeholder="Teléfono" autocomplete="tel" required pattern="[0-9 +]{9,16}">
@@ -315,10 +316,10 @@ shop:()=>`<div class="pad narrow center"><h2>Sello nuevo</h2><p class="mut" styl
  <div class="card">${ui.qr?qrSvg(link('s='+ui.qr)):'<p class="mut">Preparando QR…</p>'}</div>
  ${ui.last?`<div class="card" role="status"><h3>✓ Sello para ${esc(ui.last.name)}</h3><p class="mut">Lleva ${ui.last.stamps} de ${GOAL}${ui.last.discount?` · aplícale ${ui.last.discount} € de descuento`:''}</p></div>`:''}</div>`,
 
-staff:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${logo}</div><h2>Acceso del barbero</h2>
+staff:()=>`<div class="pad narrow"><button type="button" class="back" data-a="exit">‹ Inicio</button><div class="center" style="margin:30px 0">${logo}</div><h2>Acceso del barbero</h2>
  <form id="staff"><input class="field" name="email" type="email" placeholder="Correo" autocomplete="username" required>
  <input class="field" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
- <button class="btn">Entrar</button></form><button class="link" data-a="exit">Volver</button></div>`,
+ <button class="btn">Entrar</button></form></div>`,
 
 seal:()=>`<div class="pad"><div class="row" style="margin-bottom:14px"><div><h2 style="margin:0">Clientes</h2><p class="mut">Premios y tarjetas</p></div>${logo}</div>
  ${CAN_SCAN?'<div class="narrow" style="margin-bottom:10px"><button class="btn" data-a="scan">Escanear premio</button></div>':''}
