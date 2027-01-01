@@ -285,7 +285,7 @@ stamps:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><h
 
 profile:()=>{const c=me;if(!c)return loading();return `<div class="pad narrow"><h2>Perfil</h2><div class="card"><h3>${esc(c.name)}</h3><p class="mut">${esc(c.phone)}</p></div>
  <div class="card"><h3>Look Barber Shop</h3><p class="mut">Carrer dels Calders, 85, local 1, 08203 Sabadell<br>Lunes 16:00–20:00<br>Martes a jueves 10:00–14:00 y 16:00–20:00<br>Viernes 10:00–14:00 y 16:00–20:15<br>Sábado 10:00–14:30 · domingo cerrado</p></div>
- ${themePicker()}<button class="btn soft" data-a="logout">Cerrar sesión</button></div>`},
+ ${themePicker()}</div>`},
 
 shop:()=>`<div class="pad narrow center"><h2>Sello nuevo</h2><p class="mut" style="margin-bottom:12px">El cliente escanea este QR y su sello se añade solo. Sirve una sola vez.</p>
  <div class="card">${ui.qr?qrSvg(link('s='+ui.qr)):'<p class="mut">Preparando QR…</p>'}</div>
@@ -443,7 +443,6 @@ const actions={
  barber:()=>{ui.role='barber';go(staff?'shop':'staff');if(staff){newQr();refreshClients()}},
  exit:()=>{ui.role='client';go('splash')},
  nav:v=>{go(v);if(v==='shop')newQr();if(v==='seal')refreshClients()},
- logout:()=>{if(!confirm('Para volver a ver tus sellos tendrás que pedir al barbero un nuevo acceso. ¿Cerrar sesión?'))return;setMe(null,null);go('splash')},
  signout:()=>{setStaff(null);clients=null;ui.role='client';go('splash')},
  copy:v=>{navigator.clipboard?.writeText(v).then(()=>toast('Código copiado'),()=>toast('Tu código: '+v))},
  seal:v=>{ui.sheet={cid:v,cut:true};render()},
