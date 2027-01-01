@@ -280,12 +280,13 @@ splash:()=>`<div class="splash">${backdrop()}${socials()}${logo}
  <button class="link" style="color:#ddd" data-a="barber">Soy el barbero</button></div>`,
 
 login:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${logo}</div><h2>Entra o regístrate</h2>
+ ${CAN_SCAN?'<div class="card center" style="margin-bottom:16px"><p class="mut">¿Ya tienes tarjeta? Pide al barbero tu QR.</p><button class="btn" style="margin-top:10px" data-a="scan">Iniciar sesión escaneando</button></div><p class="mut center" style="margin-bottom:10px">¿Es tu primera vez? Regístrate:</p>':''}
  <form id="login"><input class="field" name="name" placeholder="Nombre" autocomplete="given-name" required maxlength="40">
  <input class="field" name="phone" type="tel" placeholder="Teléfono" autocomplete="tel" required pattern="[0-9 +]{9,16}">
  ${API.emailCode?'<input class="field" name="email" type="email" placeholder="Correo electrónico" autocomplete="email" required>':''}
  <input class="field" name="code" placeholder="¿Te invita alguien? Código (opcional)" maxlength="20">
  <label class="mut" style="display:flex;gap:10px;margin:8px 4px 16px"><input type="checkbox" required> Acepto el aviso de privacidad (texto pendiente) y tengo 14 años o más, o permiso de mis padres.</label>
- <button class="btn">Continuar</button></form>${CAN_SCAN?'<button class="link" data-a="scan">Ya tengo tarjeta: escanear el QR del barbero</button>':''}<p class="mut center" style="margin-top:14px">Regístrate para guardar tus sellos.</p>${themePicker()}</div>`,
+ <button class="btn">Continuar</button></form><p class="mut center" style="margin-top:14px">Regístrate para guardar tus sellos.</p>${themePicker()}</div>`,
 
 verify:()=>`<div class="pad narrow"><div class="center" style="margin:30px 0">${logo}</div><h2>Revisa tu correo</h2>
  <p class="mut" style="margin-bottom:12px">Escribe el código que hemos enviado a ${esc(ui.pending.email)}.</p>
