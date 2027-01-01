@@ -289,7 +289,7 @@ function guideSteps(){
  const url='<span class="murl">Look Barber Shop</span>';
  const row=(t,ic,hit)=>`<div class="mrow${hit?' hit':''}"><span>${t}</span>${ic||''}</div>`;
  return `<div class="seg gseg">${[['ios','iPhone · Safari'],['android','Android · Chrome']].map(([k,n])=>`<button type="button" class="${guideOS===k?'on':''}" aria-pressed="${guideOS===k}" data-a="guideos" data-v="${k}">${n}</button>`).join('')}</div>`+(ios?
-  step(1,'En Safari, toca el icono de las <b>rayas</b>, a la izquierda de la dirección. O <b>mantén pulsada</b> la dirección',`<div class="mbar"><span class="mpill"><span class="hit round">${LINES}</span><span>github.io</span><span>↻</span></span></div>`)+
+  step(1,'En Safari, toca el icono de las <b>rayas</b>, a la izquierda de la dirección. O <b>mantén pulsada</b> la dirección',`<div class="mbar"><span class="mpill"><span class="hit round">${LINES}</span><span>tubarberia.example</span><span>↻</span></span></div>`)+
   step(2,'En el menú que sale, toca <b>Compartir</b>',row('Compartir',SHARE,1)+row('Copiar')+row('Añadir a Marcadores'))+
   step(3,'Baja por la lista y elige <b>Añadir a pantalla de inicio</b>',row('Copiar')+row('Añadir a Favoritos')+row('Añadir a pantalla de inicio',PLUS,1))+
   step(4,'Arriba a la derecha, toca <b>Añadir</b>',`<div class="mbar"><span>Cancelar</span><span></span><span class="hit">Añadir</span></div><div class="mapp"><img src="logo.png" alt=""><span>Look Barber</span></div>`)
