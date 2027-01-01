@@ -221,6 +221,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Urbanist,Robo
 .mrow.hit,.mbar .hit{opacity:1;font-weight:700;background:rgba(10,122,255,.18);box-shadow:0 0 0 2px #0a7aff;animation:hit 1.4s ease-in-out infinite}
 .mbar .hit{padding:6px 12px;border-radius:12px}
 .mbar .hit.round{width:38px;height:38px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mpill{flex:1;display:flex;align-items:center;justify-content:space-between;padding:2px 12px 2px 2px;border-radius:22px;background:rgba(128,128,128,.22)}
 .mapp{display:flex;align-items:center;gap:10px;padding:6px 10px}
 .mapp img{width:38px;height:38px;border-radius:10px;background:#111}
 @keyframes hit{50%{box-shadow:0 0 0 5px rgba(10,122,255,.35)}}
@@ -281,15 +282,17 @@ const APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').
 let guideOS=IOS?'ios':'android', installer=null;
 const MOBILE=IOS||/Android/i.test(navigator.userAgent);
 const SHARE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500l4-4 4 4M7 10H5v11h14V10h-2"/></svg>';
+const LINES='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>';
 const PLUS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>';
 function guideSteps(){
  const ios=guideOS==='ios', step=(n,t,art)=>`<div class="gstep"><p><b class="gn">${n}</b><span>${t}</span></p><div class="mock" aria-hidden="true">${art}</div></div>`;
  const url='<span class="murl">Look Barber Shop</span>';
  const row=(t,ic,hit)=>`<div class="mrow${hit?' hit':''}"><span>${t}</span>${ic||''}</div>`;
  return `<div class="seg gseg">${[['ios','iPhone · Safari'],['android','Android · Chrome']].map(([k,n])=>`<button type="button" class="${guideOS===k?'on':''}" aria-pressed="${guideOS===k}" data-a="guideos" data-v="${k}">${n}</button>`).join('')}</div>`+(ios?
-  step(1,'En Safari, toca <b>Compartir</b>, abajo. Si no lo ves, toca antes <b>···</b>',`<div class="mbar"><span>‹</span>${url}<span class="hit round">${SHARE}</span><span>···</span></div>`)+
-  step(2,'Baja por la lista y elige <b>Añadir a pantalla de inicio</b>',row('Copiar')+row('Añadir a favoritos')+row('Añadir a pantalla de inicio',PLUS,1))+
-  step(3,'Arriba a la derecha, toca <b>Añadir</b>',`<div class="mbar"><span>Cancelar</span><span></span><span class="hit">Añadir</span></div><div class="mapp"><img src="logo.png" alt=""><span>Look Barber</span></div>`)
+  step(1,'En Safari, toca el icono de las <b>rayas</b>, a la izquierda de la dirección. O <b>mantén pulsada</b> la dirección',`<div class="mbar"><span class="mpill"><span class="hit round">${LINES}</span><span>github.io</span><span>↻</span></span></div>`)+
+  step(2,'En el menú que sale, toca <b>Compartir</b>',row('Compartir',SHARE,1)+row('Copiar')+row('Añadir a Marcadores'))+
+  step(3,'Baja por la lista y elige <b>Añadir a pantalla de inicio</b>',row('Copiar')+row('Añadir a Favoritos')+row('Añadir a pantalla de inicio',PLUS,1))+
+  step(4,'Arriba a la derecha, toca <b>Añadir</b>',`<div class="mbar"><span>Cancelar</span><span></span><span class="hit">Añadir</span></div><div class="mapp"><img src="logo.png" alt=""><span>Look Barber</span></div>`)
  :
   step(1,'En Chrome, toca los <b>tres puntos ⋮</b>, arriba a la derecha',`<div class="mbar">${url}<span class="hit round">⋮</span></div>`)+
   step(2,'Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>',row('Nueva pestaña')+row('Historial')+row('Añadir a pantalla de inicio',PLUS,1))+
